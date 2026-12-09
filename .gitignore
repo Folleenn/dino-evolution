@@ -1,0 +1,43 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+.conda/
+.env
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Live training state -------------------------------------------------
+# latest.json is the resumable state (all networks + 10k replay transitions,
+# ~14 MB) and is rewritten every 30 s, so it stays out of git. A compact,
+# read-only snapshot is committed as checkpoints/pretrained.json instead.
+checkpoints/latest.json
+checkpoints/latest.tmp
+checkpoints/latest.backup.json
+checkpoints/replay_buffer.json
+checkpoints/stats.json
+checkpoints/pre_migration.json
+checkpoints/best.json
+checkpoints/generation_*.json
+checkpoints/archive_*/
+checkpoints/*.bak
+
+# --- Test artefacts ---
+test-results/
+playwright-report/
+*.log
