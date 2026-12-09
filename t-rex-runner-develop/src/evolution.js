@@ -262,9 +262,29 @@ function compactWinner(w){
 function makeOverlay(){
   const gameCanvas=runner.canvas;
   overlay=document.createElement('canvas'); overlay.width=gameCanvas.width; overlay.height=gameCanvas.height;
-  overlay.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5';
+  overlay.style.cssText='position:absolute;left:0;top:0;pointer-events:none;z-index:5';
   runner.containerEl.style.position='relative'; runner.containerEl.appendChild(overlay);
   ctx=overlay.getContext('2d');
+  fitOverlay();
+}
+function fitOverlay(){
+  if(!overlay||!runner)return;
+  const gameCanvas=runner.canvas;
+  // Keep the overlay's CSS box exactly on top of the game canvas and scale its
+  // context like offline.js does (canvas backing store = CSS size × DPR).
+  // Without this the dinosaurs were drawn at half coordinates: visually they
+  // floated above the ground and to the left of the obstacles they collided with.
+  if(overlay.width!==gameCanvas.width||overlay.height!==gameCanvas.height){
+    overlay.width=gameCanvas.width;
+    overlay.height=gameCanvas.height;
+  }
+  const w=gameCanvas.clientWidth||gameCanvas.width;
+  const h=gameCanvas.clientHeight||gameCanvas.height;
+  overlay.style.width=w+'px';
+  overlay.style.height=h+'px';
+  const sx=overlay.width/w;
+  const sy=overlay.height/h;
+  ctx.setTransform(sx,0,0,sy,0,0);
 }
 function installWideGround(){
   // offline.js draws the ground as two 600 px tiles (HorizonLine.dimensions),
@@ -580,7 +600,7 @@ async function start(){
   installWideGround();
   if(!Runner.prototype.__aiGroundHooked){
     const nativeAdjust=Runner.prototype.adjustDimensions;
-    Runner.prototype.adjustDimensions=function(){ nativeAdjust.call(this); if(this===runner)installWideGround(); };
+    Runner.prototype.adjustDimensions=function(){ nativeAdjust.call(this); if(this===runner){installWideGround();fitOverlay();} };
     Runner.prototype.__aiGroundHooked=true;
   }
   const seed=window.DINO_SEED_WEIGHTS;
@@ -642,6 +662,9 @@ window.__evoDebug={
     nativeX:runner?Math.round(runner.tRex.xPos):null,nativeHome:runner?Math.round(runner.tRex.xInitialPos):null,
     hud:(document.getElementById('evo-hud')||{}).textContent||'',
     alive:agents.filter(a=>a.alive).length,replay:replay.length,
+    airborne:agents.filter(a=>a.alive&&a.trex.jumping).length,
+    firstY:agents[0]?Math.round(agents[0].trex.yPos):null,
+    groundY:agents[0]?Math.round(agents[0].trex.groundYPos):null,
     firstDx:agents[0]&&agents[0].pending?agents[0].pending.s[0]:null,
     firstReward:agents[0]?agents[0].totalReward:null,
     cacti:agents.reduce((v,a)=>v+a.cactiPassed,0),cactiLeader:agents.reduce((v,a)=>Math.max(v,a.cactiPassed),0),bestDistance,bestScore,bestEver,
